@@ -10,9 +10,9 @@ const recent = new Map();
 export function reportError(err, where = "") {
   console.error(`${MODULE_ID} |${where ? ` ${where} |` : ""}`, err);
   const message = String(err?.message ?? err ?? "?");
-  const now = Date.now();
-  if ( now - (recent.get(message) ?? 0) < 3000 ) return;
-  recent.set(message, now);
+  const t = Date.now();
+  if ( t - (recent.get(message) ?? 0) < 3000 ) return;
+  recent.set(message, t);
   try {
     ui.notifications?.error(`${MODULE_TITLE}${where ? ` (${where})` : ""}: ${message}`, { permanent: true });
   } catch ( notifyError ) {
@@ -31,11 +31,6 @@ export function guard(fn, where) {
       reportError(err, where);
     }
   };
-}
-
-/** Wrap every handler of an ApplicationV2 `actions` map. */
-export function guardActions(actions) {
-  return Object.fromEntries(Object.entries(actions).map(([name, fn]) => [name, guard(fn, name)]));
 }
 
 /** Errors thrown by the module's own files outside a guarded handler also reach the screen. */

@@ -1,7 +1,7 @@
 /**
  * Builds the release files of the module (local only; uploads nothing):
- *   ../quadro-de-missao-release-v<version>/module.zip   (module files at the root of the zip)
- *   ../quadro-de-missao-release-v<version>/module.json
+ *   ../lancer-sitreps-release-v<version>/module.zip   (module files at the root of the zip)
+ *   ../lancer-sitreps-release-v<version>/module.json
  *
  * node build-release.mjs                       -> manifest without any URL
  * node build-release.mjs --repo dono/repo      -> adds url, manifest, download (this version), bugs, readme, changelog
@@ -15,7 +15,7 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const INCLUDE = ["module.json", "README.md", "CHANGELOG.md", "LICENSE", "scripts", "templates", "styles"];
+const INCLUDE = ["module.json", "README.md", "CHANGELOG.md", "LICENSE", "scripts", "styles"];
 
 const args = process.argv.slice(2);
 const repoIndex = args.indexOf("--repo");

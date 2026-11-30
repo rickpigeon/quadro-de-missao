@@ -1,12 +1,39 @@
 {
-  "id": "quadro-de-missao",
-  "title": "Quadro de Missão",
-  "description": "<p>Quadro de missões da Guilda de Candeh’ssa para <em>Jornada Heroica: A Libertação de Valkaria</em> (Tormenta20). O mestre gera missões com as tabelas de \"Aventuras sem fim!\" (2d8 solicitante, 1d8 objetivo, 1d6 recompensa), o módulo escreve o cartaz de acordo com o que saiu, e os jogadores leem os cartazes num quadro de cortiça. O mestre cria, edita, esconde e apaga cartazes, marca missões como aceitas, cumpridas ou fracassadas e anuncia no chat.</p>",
+  "id": "lancer-stelar-map",
+  "title": "Lancer Stelar Map",
+  "description": "<p>Mapa estelar animado para <em>LANCER</em>: o mestre monta setores e sistemas (estrelas de todas as classes, pulsares, buracos negros, planetas e luas renderizados em 3D com rotação, nuvens, anéis e dia e noite, cinturões e campos de asteroides, cometas, nebulosas, anomalias, portões de blink, estações, frotas e a nave do grupo) e todos os jogadores veem ao vivo. Órbitas sincronizadas entre as telas, rotas animadas, territórios das facções, régua com tempo real e subjetivo (viagem nearlight), viagem animada da nave com aviso no chat, câmera transmitida pelo mestre, sinais, geradores de sistema e de setor, mapas ligados (setor → sistema) e importação de mapas do Stargazer (GeoJSON/TopoJSON).</p>",
   "version": "1.0.0",
-  "authors": [{ "name": "rickpigeon" }],
-  "compatibility": { "minimum": "13", "verified": "13" },
-  "esmodules": ["scripts/main.mjs"],
-  "styles": ["styles/quadro-de-missao.css"],
+  "authors": [
+    {
+      "name": "rickpigeon",
+      "url": "https://github.com/rickpigeon"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "lancer",
+        "type": "system",
+        "reason": "Feito para as campanhas de LANCER (facções, blink e viagem nearlight)."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/lancer-stelar-map.css"
+  ],
   "socket": true,
-  "license": "LICENSE"
+  "license": "LICENSE",
+  "url": "https://github.com/rickpigeon/lancer-stelar-map",
+  "manifest": "https://github.com/rickpigeon/lancer-stelar-map/releases/latest/download/module.json",
+  "download": "https://github.com/rickpigeon/lancer-stelar-map/releases/download/v1.0.0/module.zip",
+  "bugs": "https://github.com/rickpigeon/lancer-stelar-map/issues",
+  "readme": "https://github.com/rickpigeon/lancer-stelar-map/blob/main/README.md",
+  "changelog": "https://github.com/rickpigeon/lancer-stelar-map/blob/main/CHANGELOG.md"
 }

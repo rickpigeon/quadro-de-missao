@@ -1,94 +1,104 @@
 /**
- * Quadro de Missão: entry point.
+ * Lancer Stelar Map: entry point (Foundry VTT v13).
  *
- * Opening the board (everybody): the "Quadro de Missão" button in the Token controls,
- * a keybinding (unassigned by default) or `game.modules.get("quadro-de-missao").api.open()`.
- * The GM can also open it on every screen at once ("Mostrar para todos").
+ * Opening the map (everybody): the star button in the Token controls, the button at the top of the
+ * Journal sidebar, a keybinding (unassigned by default) or `game.modules.get("lancer-stelar-map").api.open()`.
+ * Only the GM edits; players look, measure travel and signal.
  */
 import { MODULE_ID, MODULE_TITLE } from "./constants.mjs";
-import { campaignContext, getPosters, registerSettings, upsertPoster } from "./store.mjs";
-import { BoardApp } from "./board-app.mjs";
-import { GeneratorApp, posterFromDraft } from "./generator-app.mjs";
-import { listenSocket, showToAll } from "./broadcast.mjs";
-import { watchUncaught } from "./errors.mjs";
-import { rollEverything } from "./generator.mjs";
-import { random } from "./constants.mjs";
-
-/* Several settings can change in one save: redraw the open windows once. */
-let refreshTimer = null;
-function scheduleRefresh() {
-  clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(() => {
-    BoardApp.refresh();
-    const generator = foundry.applications.instances.get(`${MODULE_ID}-generator`);
-    if ( generator?.rendered ) generator.render();
-  }, 40);
-}
+import { getAtlas, registerSettings } from "./store.mjs";
+import { StarMapApp } from "./app.mjs";
+import { emitOpen, listenSocket } from "./broadcast.mjs";
+import { reportError, watchUncaught } from "./errors.mjs";
+import { generateSector, generateSystem, systemMapFor } from "./generator.mjs";
+import { importStargazer } from "./importer.mjs";
+import { measure, describe } from "./travel.mjs";
 
 Hooks.once("init", () => {
   watchUncaught();
-  registerSettings(scheduleRefresh);
-  game.keybindings.register(MODULE_ID, "open", {
-    name: "Abrir o Quadro de Missão",
+  registerSettings();
+  game.keybindings.register(MODULE_ID, "abrir", {
+    name: `Abrir o ${MODULE_TITLE}`,
     editable: [],
     restricted: false,
     onDown: () => {
-      BoardApp.open();
-      return true;
-    }
-  });
-  game.keybindings.register(MODULE_ID, "generate", {
-    name: "Gerar missão (mestre)",
-    editable: [],
-    restricted: true,
-    onDown: () => {
-      GeneratorApp.open();
+      StarMapApp.open();
       return true;
     }
   });
 });
 
 Hooks.once("ready", () => {
-  listenSocket();
+  listenSocket({
+    open: map => StarMapApp.onSocket("open", map),
+    view: data => StarMapApp.onSocket("view", data),
+    focus: data => StarMapApp.onSocket("focus", data),
+    ping: (data, user) => StarMapApp.onSocket("ping", data, user),
+    drag: data => StarMapApp.onSocket("drag", data)
+  });
   const module = game.modules.get(MODULE_ID);
   if ( module ) {
     module.api = {
-      /** Open the board on this screen (anyone). `focus`: a poster id to enlarge. */
-      open: (focus = null) => BoardApp.open({ focus }),
-      /** Open the board on every screen (GM). */
-      show: (focus = null) => showToAll(focus),
-      /** Open the generator window (GM). */
-      generator: () => GeneratorApp.open(),
-      /** Roll a whole mission and pin it (GM). Returns the saved poster. `visible: false` keeps it as a draft. */
-      generate: async ({ visible = true } = {}) => {
-        if ( !game.user.isGM ) throw new Error(`${MODULE_TITLE}: só o mestre gera missões.`);
-        const ctx = campaignContext();
-        return upsertPoster(posterFromDraft(rollEverything(ctx, random), ctx, { visible }));
+      /** Open the window on this screen (optionally on a map id). */
+      open: (mapId = null) => StarMapApp.open({ mapId }),
+      /** GM: make a map the one players see and open it on every screen. */
+      show: mapId => {
+        const app = StarMapApp.open({ mapId });
+        if ( mapId ) setTimeout(() => app.showToPlayers(mapId), 300);
+        else emitOpen(getAtlas().shown);
       },
-      /** Copies of every poster. */
-      posters: () => getPosters()
+      /** A copy of the stored atlas. */
+      atlas: () => getAtlas(),
+      /** Pure generators and helpers, for macros. */
+      generateSystem, generateSector, systemMapFor, importStargazer, measure, describe
     };
   }
 });
 
-/* Redraw when the stored posters or the options change (every client). */
 function onSettingChanged(setting) {
-  if ( String(setting?.key ?? "").startsWith(`${MODULE_ID}.`) ) scheduleRefresh();
+  const key = String(setting?.key ?? "");
+  if ( key !== `${MODULE_ID}.atlas` ) return;
+  try {
+    StarMapApp.onSetting();
+  } catch ( err ) {
+    reportError(err, "sincronizar");
+  }
 }
 Hooks.on("createSetting", onSettingChanged);
 Hooks.on("updateSetting", onSettingChanged);
 
-/* v13: controls is a record of controls, each with a record of tools. Visible to everybody. */
+/* v13+: controls is a record of controls, each with a record of tools. Visible to everybody. */
 Hooks.on("getSceneControlButtons", controls => {
   const tokens = controls?.tokens;
   if ( !tokens?.tools ) return;
-  tokens.tools.quadroDeMissao = {
-    name: "quadroDeMissao",
+  tokens.tools.lancerStelarMap = {
+    name: "lancerStelarMap",
     title: MODULE_TITLE,
-    icon: "fa-solid fa-scroll",
+    icon: "fa-solid fa-star",
     order: Object.keys(tokens.tools).length,
     button: true,
     visible: true,
-    onChange: () => BoardApp.open()
+    onChange: () => StarMapApp.open()
   };
+});
+
+/* A button at the top of the Journal sidebar, where players look for maps. */
+Hooks.on("renderJournalDirectory", (app, html) => {
+  try {
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    if ( !root || root.querySelector(".lsm-open-journal") ) return;
+    const bar = root.querySelector(".header-actions") ?? root.querySelector(".directory-header");
+    if ( !bar ) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lsm-open-journal";
+    btn.innerHTML = `<i class="fa-solid fa-star"></i> ${MODULE_TITLE}`;
+    btn.addEventListener("click", ev => {
+      ev.preventDefault();
+      StarMapApp.open();
+    });
+    bar.append(btn);
+  } catch ( err ) {
+    reportError(err, "barra do diário");
+  }
 });
