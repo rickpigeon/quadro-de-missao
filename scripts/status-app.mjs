@@ -1,9 +1,3 @@
-/**
- * Status changes of a poster (GM): accepted, completed or failed.
- * Completing rolls what the reward needs (1d4 PA) and the optional extras:
- *   honraria da Guilda: one more reward, 1d6 on the Recompensa column (p. 31);
- *   Myssia, Leal: the GM rolls two rewards and the group picks one (p. 41).
- */
 import { MODULE_ID, MODULE_TITLE, TEMPLATES, random } from "./constants.mjs";
 import { ESTABLISHMENTS, OBJECTIVES, REWARDS } from "./data.mjs";
 import { fill, rollDie, rollReward } from "./generator.mjs";
@@ -15,12 +9,11 @@ import { announceCompletion, announceFailure, announceAccepted } from "./chat.mj
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const MODES = {
-  aceita: { title: "Aceitar missão", icon: "fa-solid fa-thumbtack", button: "Marcar como aceita" },
-  cumprida: { title: "Missão cumprida", icon: "fa-solid fa-circle-check", button: "Marcar como cumprida" },
-  fracassou: { title: "Missão fracassada", icon: "fa-solid fa-circle-xmark", button: "Marcar como fracassada" }
+  aceita: { title: "Aceitar missão", icon: "qdm-ic qdm-ic-pin", button: "Marcar como aceita" },
+  cumprida: { title: "Missão cumprida", icon: "qdm-ic qdm-ic-circle-check", button: "Marcar como cumprida" },
+  fracassou: { title: "Missão fracassada", icon: "qdm-ic qdm-ic-circle-x", button: "Marcar como fracassada" }
 };
 
-/** A reward as shown in chat: label, rules text and the 1d4 of Afinidade when there is one. */
 export function rewardOutcome(key, poster) {
   const reward = REWARDS[key] ?? REWARDS.informacao;
   const estab = ESTABLISHMENTS[poster.estab] ?? ESTABLISHMENTS.guilda;
@@ -116,12 +109,11 @@ export class StatusApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if ( checked("myssia") ) result.myssia = [rewardOutcome(rollReward(random).reward, poster), rewardOutcome(rollReward(random).reward, poster)];
       await patchPoster(poster.id, { status: "cumprida", acceptedBy: who || poster.acceptedBy, visible: true });
       if ( poster.status !== "cumprida" ) await addCompleted(1);
-      if ( announce ) await announceCompletion(poster, result);
-      else ui.notifications.info(`${MODULE_TITLE}: missão cumprida. Recompensa: ${result.base.label}${result.base.roll ? ` (${result.base.roll})` : ""}.`);
+      await announceCompletion(poster, result, { gmOnly: !announce });
+      if ( !announce ) ui.notifications.info(`${MODULE_TITLE}: missão cumprida. As recompensas foram só para o mestre, no chat.`);
       return;
     }
 
-    /* fracassou */
     await patchPoster(poster.id, { status: "fracassou" });
     if ( poster.status === "cumprida" ) await addCompleted(-1);
     if ( checked("npcOut") && poster.npc ) {
@@ -132,7 +124,6 @@ export class StatusApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
-/** Put a poster back on the board as available. */
 export async function reopenPoster(poster) {
   await patchPoster(poster.id, { status: "afixada", acceptedBy: "" });
   if ( poster.status === "cumprida" ) await addCompleted(-1);

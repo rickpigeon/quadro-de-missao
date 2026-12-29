@@ -1,18 +1,13 @@
-/**
- * Errors on screen. Foundry only logs a failing click handler to the browser console,
- * which most people never open, so the module shows its own errors as notifications.
- */
 import { MODULE_ID, MODULE_TITLE } from "./constants.mjs";
 
 const recent = new Map();
 
-/** Log the error and show it as a red notification (the same message at most every 3 s). */
 export function reportError(err, where = "") {
   console.error(`${MODULE_ID} |${where ? ` ${where} |` : ""}`, err);
   const message = String(err?.message ?? err ?? "?");
-  const t = Date.now();
-  if ( t - (recent.get(message) ?? 0) < 3000 ) return;
-  recent.set(message, t);
+  const now = Date.now();
+  if ( now - (recent.get(message) ?? 0) < 3000 ) return;
+  recent.set(message, now);
   try {
     ui.notifications?.error(`${MODULE_TITLE}${where ? ` (${where})` : ""}: ${message}`, { permanent: true });
   } catch ( notifyError ) {
@@ -20,7 +15,6 @@ export function reportError(err, where = "") {
   }
 }
 
-/** Wrap a handler (sync or async) so a failure is reported instead of disappearing. */
 export function guard(fn, where) {
   return function(...args) {
     try {
@@ -33,7 +27,10 @@ export function guard(fn, where) {
   };
 }
 
-/** Errors thrown by the module's own files outside a guarded handler also reach the screen. */
+export function guardActions(actions) {
+  return Object.fromEntries(Object.entries(actions).map(([name, fn]) => [name, guard(fn, name)]));
+}
+
 export function watchUncaught() {
   const marker = `/modules/${MODULE_ID}/`;
   const ours = value => String(value?.stack ?? "").includes(marker);

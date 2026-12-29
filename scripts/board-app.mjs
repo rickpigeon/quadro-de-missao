@@ -1,13 +1,9 @@
-/**
- * The board: every poster pinned to the Guild's cork board.
- * Players see the posters the GM made visible (read only); clicking one enlarges it.
- * The GM also gets the generator, new/edit/delete, status changes, chat and "show to everybody".
- */
 import { MODULE_ID, MODULE_TITLE, STATUSES, TEMPLATES, escapeHTML } from "./constants.mjs";
 import { DUNGEONS } from "./data.mjs";
 import { campaignContext, deletePoster, getPoster, getPosters, normalizePoster, partyLimit, patchPoster, savePosters, upsertPoster } from "./store.mjs";
 import { renderPoster } from "./poster-view.mjs";
-import { guardActions } from "./errors.mjs";
+import { guardActions, reportError } from "./errors.mjs";
+import { markFocus, restoreFocus } from "./dom.mjs";
 import { announcePoster } from "./chat.mjs";
 import { showToAll } from "./broadcast.mjs";
 
@@ -24,12 +20,13 @@ export class BoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(options = {}) {
     super(options);
     this.ui = { filter: "abertas", focus: options.focus ?? null };
+    this.shownFocus = null;
   }
 
   static DEFAULT_OPTIONS = {
     id: APP_ID,
     classes: ["quadro-de-missao", "qdm-board-app"],
-    window: { title: "Quadro de Missão: Guilda de Candeh’ssa", icon: "fa-solid fa-scroll", resizable: true },
+    window: { title: "Quadro de Missão: Guilda de Candeh’ssa", icon: "qdm-ic qdm-ic-scroll", resizable: true },
     position: { width: 1040, height: 740 },
     actions: guardActions({
       generate: BoardApp.#onGenerate,
@@ -56,7 +53,6 @@ export class BoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     main: { template: `${TEMPLATES}/board.hbs`, scrollable: [".qdm-cork"] }
   };
 
-  /** Open (or bring forward) the board. `focus`: a poster id to enlarge. */
   static open({ focus = null } = {}) {
     const existing = foundry.applications.instances.get(APP_ID);
     if ( existing ) {
@@ -70,7 +66,6 @@ export class BoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return app;
   }
 
-  /** Re-draw the board if it is open (after the stored posters or settings change). */
   static refresh() {
     const app = foundry.applications.instances.get(APP_ID);
     if ( app?.rendered ) app.render();
@@ -123,19 +118,49 @@ export class BoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
+  _replaceHTML(result, content, options) {
+    const mark = markFocus(content);
+    super._replaceHTML(result, content, options);
+    restoreFocus(content, mark);
+  }
+
+  #closeFocus() {
+    this.ui.focus = null;
+    this.render();
+  }
+
   async _onRender(context, options) {
     await super._onRender(context, options);
     const select = this.element.querySelector("select[name=nextDungeon]");
     select?.addEventListener("change", () => {
-      game.settings.set(MODULE_ID, "nextDungeon", Number(select.value)).catch(err => console.error(err));
+      game.settings.set(MODULE_ID, "nextDungeon", Number(select.value)).catch(err => reportError(err, "próxima masmorra"));
     });
     const backdrop = this.element.querySelector(".qdm-focus-backdrop");
     backdrop?.addEventListener("click", event => {
-      if ( event.target === backdrop ) {
-        this.ui.focus = null;
-        this.render();
-      }
+      if ( event.target === backdrop ) this.#closeFocus();
     });
+    backdrop?.addEventListener("keydown", event => {
+      if ( event.key !== "Escape" ) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.#closeFocus();
+    });
+    for ( const tile of this.element.querySelectorAll(".qdm-tile-click") ) {
+      tile.addEventListener("keydown", event => {
+        if ( event.key !== "Enter" && event.key !== " " ) return;
+        event.preventDefault();
+        event.stopPropagation();
+        tile.click();
+      });
+    }
+    const focus = this.ui.focus;
+    if ( focus !== this.shownFocus ) {
+      const target = focus
+        ? this.element.querySelector(".qdm-focus")
+        : [...this.element.querySelectorAll(".qdm-tile")].find(el => el.dataset.posterId === this.shownFocus)?.querySelector(".qdm-tile-click");
+      target?.focus({ preventScroll: true });
+      this.shownFocus = focus;
+    }
   }
 
   static #posterOf(target) {
@@ -195,8 +220,7 @@ export class BoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onCloseFocus() {
-    this.ui.focus = null;
-    this.render();
+    this.#closeFocus();
   }
 
   static async #onEdit(event, target) {
@@ -246,7 +270,12 @@ export class BoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onAnnounce(event, target) {
     BoardApp.#gmOnly();
-    await announcePoster(BoardApp.#posterOf(target));
+    const poster = BoardApp.#posterOf(target);
+    if ( !poster.visible ) {
+      ui.notifications.warn(`${MODULE_TITLE}: "${poster.title}" ainda é rascunho. Mostre o cartaz aos jogadores antes de anunciar no chat.`);
+      return;
+    }
+    await announcePoster(poster);
   }
 
   static async #onDuplicate(event, target) {
@@ -275,7 +304,6 @@ export class BoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
-/** Helper for other windows: save and keep the board focused on the poster. */
 export async function savePosterAndFocus(poster) {
   const saved = await upsertPoster(poster);
   const app = foundry.applications.instances.get(APP_ID);

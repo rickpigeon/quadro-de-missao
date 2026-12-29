@@ -1,15 +1,10 @@
-/**
- * The look of a poster, as an HTML string (board tiles, the enlarged view, the previews and chat).
- * Pure: everything is escaped here, so templates print it with {{{triple braces}}}.
- */
 import { PINS, STATUSES, escapeHTML } from "./constants.mjs";
-import { ESTABLISHMENTS, OBJECTIVES, REWARDS } from "./data.mjs";
+import { BOOK_PAGES, ESTABLISHMENTS, OBJECTIVES, REWARDS } from "./data.mjs";
 import { whereText } from "./generator.mjs";
 
 const paragraphs = body => String(body ?? "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
   .map(p => `<p>${escapeHTML(p).replace(/\n/g, "<br>")}</p>`).join("");
 
-/** First paragraph that is not a greeting line (the heart of the request), cut for the tiles. */
 function excerpt(body, max = 170) {
   const parts = String(body ?? "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   const main = parts.find(p => p.length > 60 && !/[:!]$/.test(p)) ?? parts[0] ?? "";
@@ -23,9 +18,6 @@ function stamp(poster) {
   return `<span class="qdm-stamp qdm-stamp-${poster.status}">${escapeHTML(s.stamp)}${who}</span>`;
 }
 
-/**
- * opts: { mode: "tile" | "full" | "chat", gm, ctx: { revealGod, nextDungeon }, showNotes }
- */
 export function renderPoster(poster, opts = {}) {
   const mode = opts.mode ?? "full";
   const gm = !!opts.gm;
@@ -53,7 +45,7 @@ export function renderPoster(poster, opts = {}) {
     return `<article class="${classes.join(" ")}" data-poster-id="${escapeHTML(poster.id)}" style="${style}">
       ${head}
       <p class="qdm-excerpt">${escapeHTML(excerpt(poster.body))}</p>
-      <p class="qdm-line"><i class="fa-solid fa-location-dot"></i> ${where}</p>
+      <p class="qdm-line"><i class="qdm-ic qdm-ic-map-pin"></i> ${where}</p>
       <p class="qdm-line qdm-line-reward"><i class="${reward.icon}"></i> ${escapeHTML(reward.label)}</p>
       <footer class="qdm-sign">${escapeHTML(poster.signature)}</footer>
       ${stamp(poster)}
@@ -64,8 +56,14 @@ export function renderPoster(poster, opts = {}) {
     ? `<div class="qdm-fact"><dt>Termos</dt><dd><ul>${poster.terms.map(t => `<li>${escapeHTML(t)}</li>`).join("")}</ul></dd></div>`
     : "";
   const rewardText = poster.rewardText ? escapeHTML(poster.rewardText) : escapeHTML(reward.label);
+  const rule = gm && mode === "full" && opts.showRule !== false && objective.text
+    ? `<section class="qdm-gm-rule">
+        <h4><i class="qdm-ic qdm-ic-book-open"></i> Objetivo completo <small>só você vê · A Libertação de Valkaria, p. ${BOOK_PAGES.missions}</small></h4>
+        <p><strong>${escapeHTML(objective.label)}.</strong> ${escapeHTML(objective.text)}</p>
+      </section>`
+    : "";
   const notes = gm && opts.showNotes !== false && poster.gmNotes.length
-    ? `<details class="qdm-gm-notes" ${opts.openNotes ? "open" : ""}><summary><i class="fa-solid fa-user-secret"></i> Notas do mestre (só você vê)</summary><ul>${poster.gmNotes.map(n => `<li>${escapeHTML(n)}</li>`).join("")}</ul></details>`
+    ? `<details class="qdm-gm-notes" ${opts.openNotes ? "open" : ""}><summary><i class="qdm-ic qdm-ic-hat-glasses"></i> Notas do mestre (só você vê)</summary><ul>${poster.gmNotes.map(n => `<li>${escapeHTML(n)}</li>`).join("")}</ul></details>`
     : "";
 
   return `<article class="${classes.join(" ")}" data-poster-id="${escapeHTML(poster.id)}" style="${style}">
@@ -78,6 +76,7 @@ export function renderPoster(poster, opts = {}) {
     </dl>
     <footer class="qdm-sign">${escapeHTML(poster.signature)}</footer>
     ${stamp(poster)}
+    ${rule}
     ${notes}
   </article>`;
 }

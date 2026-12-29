@@ -1,7 +1,3 @@
-/**
- * Board options (GM): next dungeon, god on the posters, party size, completed missions
- * and the residents that are out of play (an escorted NPC who died, Tanit after her last demand...).
- */
 import { MODULE_ID, MODULE_TITLE, TEMPLATES } from "./constants.mjs";
 import { DUNGEONS, ESTABLISHMENTS, GATED_RESIDENTS } from "./data.mjs";
 import { campaignContext, getUnavailable, partyCharacters, setUnavailable } from "./store.mjs";
@@ -16,7 +12,7 @@ export class OptionsApp extends HandlebarsApplicationMixin(ApplicationV2) {
     id: APP_ID,
     classes: ["quadro-de-missao", "qdm-options-app"],
     tag: "form",
-    window: { title: "Quadro de Missão: opções", icon: "fa-solid fa-gear", resizable: true },
+    window: { title: "Quadro de Missão: opções", icon: "qdm-ic qdm-ic-settings", resizable: true },
     position: { width: 620, height: 700 },
     form: { handler: OptionsApp.#onSubmit, submitOnChange: false, closeOnSubmit: true },
     actions: guardActions({})

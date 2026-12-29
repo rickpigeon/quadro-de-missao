@@ -1,18 +1,13 @@
-/**
- * Poster editor (GM): every field of one poster, with a live preview.
- * "Gerar texto de novo" rewrites the texts from the current place, objective, reward and dungeon.
- */
 import { MODULE_ID, MODULE_TITLE, PINS, STATUSES, TEMPLATES, choices, random } from "./constants.mjs";
 import { ALL_RESIDENTS, CHAMBER_OBJECTIVES, DUNGEONS, ESTABLISHMENTS, OBJECTIVES, REWARDS } from "./data.mjs";
 import { composePoster, newSeed, rollChamber, rollDice, rollHunt } from "./generator.mjs";
-import { campaignContext, getPoster, normalizePoster, partyCharacters } from "./store.mjs";
+import { addCompleted, campaignContext, getPoster, normalizePoster, partyCharacters } from "./store.mjs";
 import { renderPoster } from "./poster-view.mjs";
 import { guardActions, reportError } from "./errors.mjs";
 import { BoardApp, savePosterAndFocus } from "./board-app.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-/** Read every named field of the form. */
 function readForm(form) {
   const out = {};
   for ( const el of form.querySelectorAll("[name]") ) {
@@ -26,13 +21,14 @@ export class PosterEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(options = {}) {
     super(options);
     this.draft = normalizePoster(options.poster ?? {});
+    this.base = this.draft;
     this.isNew = !!options.isNew;
   }
 
   static DEFAULT_OPTIONS = {
     classes: ["quadro-de-missao", "qdm-editor-app"],
     tag: "form",
-    window: { icon: "fa-solid fa-pen-nib", resizable: true },
+    window: { icon: "qdm-ic qdm-ic-pen-tool", resizable: true },
     position: { width: 1000, height: 780 },
     form: { handler: PosterEditor.#onSubmit, submitOnChange: false, closeOnSubmit: true },
     actions: guardActions({
@@ -44,7 +40,6 @@ export class PosterEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     form: { template: `${TEMPLATES}/editor.hbs`, scrollable: [".qdm-ed-fields", ".qdm-ed-preview"] }
   };
 
-  /** One editor per poster. `poster` is a poster object or the id of a saved one. */
   static open(posterOrId, { isNew = false } = {}) {
     if ( !game.user.isGM ) {
       ui.notifications.warn(`${MODULE_TITLE}: só o mestre edita cartazes.`);
@@ -91,7 +86,6 @@ export class PosterEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     return context;
   }
 
-  /* The form element itself survives re-renders, so its listeners are added only once. */
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     const form = this.#form();
@@ -115,7 +109,6 @@ export class PosterEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.element.tagName === "FORM" ? this.element : this.element.querySelector("form");
   }
 
-  /** Current form values as a normalized poster (keeps id, creation date and meta). */
   #current() {
     const values = readForm(this.#form());
     return normalizePoster({ ...this.draft, ...values, id: this.draft.id, created: this.draft.created, meta: this.draft.meta });
@@ -159,8 +152,15 @@ export class PosterEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onSubmit(event, form) {
-    const poster = this.#current();
+    const edited = this.#current();
+    const stored = getPoster(edited.id);
+    const poster = stored ? { ...stored } : edited;
+    if ( stored ) {
+      for ( const [key, value] of Object.entries(edited) ) if ( JSON.stringify(value) !== JSON.stringify(this.base[key]) ) poster[key] = value;
+    }
     const saved = await savePosterAndFocus(poster);
+    const delta = Number(saved.status === "cumprida") - Number(stored?.status === "cumprida");
+    if ( delta ) await addCompleted(delta);
     ui.notifications.info(`${MODULE_TITLE}: cartaz "${saved.title}" salvo${saved.visible ? "" : " como rascunho (só você vê)"}.`);
     BoardApp.open({ focus: saved.id });
   }

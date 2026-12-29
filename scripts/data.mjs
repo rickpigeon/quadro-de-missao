@@ -1,76 +1,73 @@
-/**
- * Quadro de Missão: rules data from "Jornada Heroica: A Libertação de Valkaria" (Jambô, 2025).
- * Page numbers are the printed pages of the book. Rule texts are short paraphrases.
- * Pure data, no Foundry calls (the generator and the tests import it).
- */
-
-/** The three tables of "Missões Aleatórias" (p. 34). */
 export const BOOK_PAGES = { missions: 33, table: 34, guild: 31, npcs: "35-45" };
 
-/**
- * Solicitante (2d8, p. 34) and the named residents of each place (pp. 28-45).
- * `a`/`de`/`em` are the place with its article, so texts read naturally in Portuguese.
- */
 export const ESTABLISHMENTS = {
-  taverna: { label: "Taverna", a: "a Taverna", de: "da Taverna", em: "na Taverna", page: 32, rolls: [2, 3], icon: "fa-solid fa-beer-mug-empty", residents: ["Artemisia", "Bragi", "Nima"] },
-  estalagem: { label: "Estalagem", a: "a Estalagem", de: "da Estalagem", em: "na Estalagem", page: 31, rolls: [4], icon: "fa-solid fa-bed", residents: ["Mahin"] },
-  laboratorio: { label: "Laboratório", a: "o Laboratório", de: "do Laboratório", em: "no Laboratório", page: 31, rolls: [5], icon: "fa-solid fa-flask", residents: ["Frann", "Nthanda"] },
-  templo: { label: "Templo", a: "o Templo", de: "do Templo", em: "no Templo", page: 33, rolls: [6], icon: "fa-solid fa-place-of-worship", residents: ["Rafiq", "Tanit"] },
-  biblioteca: { label: "Biblioteca", a: "a Biblioteca", de: "da Biblioteca", em: "na Biblioteca", page: 29, rolls: [7], icon: "fa-solid fa-book", residents: ["Barossa", "Teclis", "Eh’mmed"] },
-  oficina: { label: "Oficina", a: "a Oficina", de: "da Oficina", em: "na Oficina", page: 32, rolls: [8], icon: "fa-solid fa-hammer", residents: ["Harko", "Kandor", "Phylla"] },
-  churrascaria: { label: "Churrascaria", a: "a Churrascaria", de: "da Churrascaria", em: "na Churrascaria", page: 30, rolls: [9], icon: "fa-solid fa-drumstick-bite", residents: ["Punddin", "Tonhão"] },
-  casaDeBanho: { label: "Casa de Banho", a: "a Casa de Banho", de: "da Casa de Banho", em: "na Casa de Banho", page: 29, rolls: [10], icon: "fa-solid fa-bath", residents: ["Aaliyah"] },
-  antiquario: { label: "Antiquário", a: "o Antiquário", de: "do Antiquário", em: "no Antiquário", page: 28, rolls: [11], icon: "fa-solid fa-gem", residents: ["Ashtad", "Khordad"] },
-  arena: { label: "Arena", a: "a Arena", de: "da Arena", em: "na Arena", page: 28, rolls: [12], icon: "fa-solid fa-shield-halved", residents: ["Caliandre", "Juno"] },
-  pesqueiro: { label: "Pesqueiro", a: "o Pesqueiro", de: "do Pesqueiro", em: "no Pesqueiro", page: 32, rolls: [13], icon: "fa-solid fa-fish", residents: ["Andris", "Nerus"] },
-  bosque: { label: "Bosque", a: "o Bosque", de: "do Bosque", em: "no Bosque", page: 29, rolls: [14], icon: "fa-solid fa-tree", residents: ["Lassance", "Viridiane"] },
-  mercado: { label: "Mercado", a: "o Mercado", de: "do Mercado", em: "no Mercado", page: 32, rolls: [15], icon: "fa-solid fa-store", residents: ["Lyssara", "Nahiri", "Tharuk"] },
-  guilda: { label: "Guilda", a: "a Guilda", de: "da Guilda", em: "na Guilda", page: 31, rolls: [16], icon: "fa-solid fa-scroll", residents: ["Myssia"] }
+  taverna: { label: "Taverna", a: "a Taverna", de: "da Taverna", em: "na Taverna", page: 32, rolls: [2, 3], icon: "qdm-ic qdm-ic-beer", residents: ["Artemisia", "Bragi", "Nima"] },
+  estalagem: { label: "Estalagem", a: "a Estalagem", de: "da Estalagem", em: "na Estalagem", page: 31, rolls: [4], icon: "qdm-ic qdm-ic-bed", residents: ["Mahin"] },
+  laboratorio: { label: "Laboratório", a: "o Laboratório", de: "do Laboratório", em: "no Laboratório", page: 31, rolls: [5], icon: "qdm-ic qdm-ic-flask", residents: ["Frann", "Nthanda"] },
+  templo: { label: "Templo", a: "o Templo", de: "do Templo", em: "no Templo", page: 33, rolls: [6], icon: "qdm-ic qdm-ic-candle", residents: ["Rafiq", "Tanit"] },
+  biblioteca: { label: "Biblioteca", a: "a Biblioteca", de: "da Biblioteca", em: "na Biblioteca", page: 29, rolls: [7], icon: "qdm-ic qdm-ic-book", residents: ["Barossa", "Teclis", "Eh’mmed"] },
+  oficina: { label: "Oficina", a: "a Oficina", de: "da Oficina", em: "na Oficina", page: 32, rolls: [8], icon: "qdm-ic qdm-ic-hammer", residents: ["Harko", "Kandor", "Phylla"] },
+  churrascaria: { label: "Churrascaria", a: "a Churrascaria", de: "da Churrascaria", em: "na Churrascaria", page: 30, rolls: [9], icon: "qdm-ic qdm-ic-cooking-pot", residents: ["Punddin", "Tonhão"] },
+  casaDeBanho: { label: "Casa de Banho", a: "a Casa de Banho", de: "da Casa de Banho", em: "na Casa de Banho", page: 29, rolls: [10], icon: "qdm-ic qdm-ic-bath", residents: ["Aaliyah"] },
+  antiquario: { label: "Antiquário", a: "o Antiquário", de: "do Antiquário", em: "no Antiquário", page: 28, rolls: [11], icon: "qdm-ic qdm-ic-gem", residents: ["Ashtad", "Khordad"] },
+  arena: { label: "Arena", a: "a Arena", de: "da Arena", em: "na Arena", page: 28, rolls: [12], icon: "qdm-ic qdm-ic-shield-half", residents: ["Caliandre", "Juno"] },
+  pesqueiro: { label: "Pesqueiro", a: "o Pesqueiro", de: "do Pesqueiro", em: "no Pesqueiro", page: 32, rolls: [13], icon: "qdm-ic qdm-ic-fish", residents: ["Andris", "Nerus"] },
+  bosque: { label: "Bosque", a: "o Bosque", de: "do Bosque", em: "no Bosque", page: 29, rolls: [14], icon: "qdm-ic qdm-ic-tree", residents: ["Lassance", "Viridiane"] },
+  mercado: { label: "Mercado", a: "o Mercado", de: "do Mercado", em: "no Mercado", page: 32, rolls: [15], icon: "qdm-ic qdm-ic-store", residents: ["Lyssara", "Nahiri", "Tharuk"] },
+  guilda: { label: "Guilda", a: "a Guilda", de: "da Guilda", em: "na Guilda", page: 31, rolls: [16], icon: "qdm-ic qdm-ic-scroll", residents: ["Myssia"] }
 };
 
-/** Eh'mmed only shows up after the 10th dungeon or 5 guild missions (p. 37). */
 export const GATED_RESIDENTS = { "Eh’mmed": { page: 37, afterDungeon: 10, afterMissions: 5 } };
 
-/** Every named resident (for the "out of play" list). */
 export const ALL_RESIDENTS = Object.values(ESTABLISHMENTS).flatMap(e => e.residents);
 
-/** Objetivo (1d8, p. 34). Rules: p. 33. */
 export const OBJECTIVES = {
-  manufatura: { label: "Manufatura", roll: 1, icon: "fa-solid fa-screwdriver-wrench" },
-  escolta: { label: "Escolta", roll: 2, icon: "fa-solid fa-person-walking" },
-  entrega: { label: "Entrega", roll: 3, icon: "fa-solid fa-box" },
-  caca: { label: "Caça", roll: 4, icon: "fa-solid fa-paw" },
-  ritual: { label: "Ritual", roll: 5, icon: "fa-solid fa-hand-sparkles" },
-  recuperacao: { label: "Recuperação", roll: 6, icon: "fa-solid fa-hand-holding" },
-  resgate: { label: "Resgate", roll: 7, icon: "fa-solid fa-life-ring" },
-  pesquisa: { label: "Pesquisa", roll: 8, icon: "fa-solid fa-feather-pointed" }
+  manufatura: {
+    label: "Manufatura", roll: 1, icon: "qdm-ic qdm-ic-wrench",
+    text: "Fabricar um item específico, que só pode ser produzido em determinado local da masmorra. Para fabricar o item, os personagens precisam gastar 1 dia e matérias-primas especiais (fornecidas pelo solicitante) que ocupam 1d3 espaços, e passar em um teste de Ofício (CD 15 + nível da masmorra)."
+  },
+  escolta: {
+    label: "Escolta", roll: 2, icon: "qdm-ic qdm-ic-person-walking",
+    text: "Um dos NPCs do estabelecimento precisa entrar em uma masmorra. Ele atua como um parceiro iniciante que não fornece benefícios, é vulnerável (Tormenta20, p. 262) e precisa percorrer a masmorra com o grupo, do início ao fim. Se morrer, a missão falha e o NPC não estará mais disponível."
+  },
+  entrega: {
+    label: "Entrega", roll: 3, icon: "qdm-ic qdm-ic-package",
+    text: "Deixar um item em uma câmara numerada específica da masmorra (que pode ou não estar sendo protegida por uma criatura). Qualquer que seja a natureza do item, ele ocupa 2d4 espaços e retorna automaticamente para a cidade se a masmorra não é concluída (o que significa que a missão falha)."
+  },
+  caca: {
+    label: "Caça", roll: 4, icon: "qdm-ic qdm-ic-paw",
+    text: "Abater uma criatura particularmente perigosa na masmorra e trazê-la para Candeh’ssa. Role a tabela de encontros da próxima masmorra para determinar a criatura; ela recebe um bônus de +2 em testes de perícia e na Defesa."
+  },
+  ritual: {
+    label: "Ritual", roll: 5, icon: "qdm-ic qdm-ic-sparkles",
+    text: "Executar um ritual numa câmara numerada específica da masmorra. Isso é um teste estendido (CD 15 + nível da masmorra, 3 sucessos) de Misticismo ou Religião (conforme a natureza do ritual), em que cada teste representa 1 hora. Em uma falha total, o ritual resulta em um desastre sobrenatural; os pontos de mana máximos de cada personagem diminuem em 1 por nível de personagem até a conclusão da próxima masmorra."
+  },
+  recuperacao: {
+    label: "Recuperação", roll: 6, icon: "qdm-ic qdm-ic-hand-grab",
+    text: "Resgatar um item em uma masmorra. O item estará em uma das câmaras numeradas, ocupa 2d4 espaços e, uma vez recuperado, atrai a atenção das criaturas locais: elas recebem +2 em testes de ataque contra os personagens."
+  },
+  resgate: {
+    label: "Resgate", roll: 7, icon: "qdm-ic qdm-ic-lifebuoy",
+    text: "Um habitante precisa ser resgatado da masmorra. Ele está em uma das câmaras numeradas. Uma vez resgatado, ele atua como descrito em Escolta, mas sua presença atiça as ameaças da masmorra; essas criaturas recebem +2 em rolagens de dano contra os aventureiros."
+  },
+  pesquisa: {
+    label: "Pesquisa", roll: 8, icon: "qdm-ic qdm-ic-feather",
+    text: "Os aventureiros devem registrar algum fenômeno ou aparição em uma câmara numerada específica da masmorra. Isso é um teste estendido (CD 15 + nível da masmorra, 3 sucessos) de Conhecimento, Investigação ou Sobrevivência (conforme a natureza da pesquisa), em que cada teste representa 1 hora. Em uma falha total, a pesquisa resulta em um acidente perigoso; os pontos de vida máximos de cada personagem diminuem em 1 por nível de personagem até a conclusão da próxima masmorra."
+  }
 };
 
-/**
- * Recompensa (1d6, p. 34). "Poder" is described on p. 34 but is not on the 1d6 table,
- * so it can only be chosen by hand (`roll: null`).
- */
 export const REWARDS = {
-  informacao: { label: "Informação", roll: 1, icon: "fa-solid fa-comment-dots" },
-  favor: { label: "Favor", roll: 2, icon: "fa-solid fa-handshake" },
-  riqueza: { label: "Tesouro (riqueza)", roll: 3, icon: "fa-solid fa-coins" },
-  item: { label: "Tesouro (item)", roll: 4, icon: "fa-solid fa-ring" },
-  ambos: { label: "Tesouro (ambos)", roll: 5, icon: "fa-solid fa-sack-dollar" },
-  afinidade: { label: "1d4 PA (Afinidade)", roll: 6, icon: "fa-solid fa-heart" },
-  poder: { label: "Poder (fora da tabela)", roll: null, icon: "fa-solid fa-bolt" }
+  informacao: { label: "Informação", roll: 1, icon: "qdm-ic qdm-ic-message-square-text" },
+  favor: { label: "Favor", roll: 2, icon: "qdm-ic qdm-ic-users-round" },
+  riqueza: { label: "Tesouro (riqueza)", roll: 3, icon: "qdm-ic qdm-ic-coins" },
+  item: { label: "Tesouro (item)", roll: 4, icon: "qdm-ic qdm-ic-medal" },
+  ambos: { label: "Tesouro (ambos)", roll: 5, icon: "qdm-ic qdm-ic-wallet" },
+  afinidade: { label: "1d4 PA (Afinidade)", roll: 6, icon: "qdm-ic qdm-ic-heart" },
+  poder: { label: "Poder (fora da tabela)", roll: null, icon: "qdm-ic qdm-ic-zap" }
 };
 
-/** Objectives whose target is a numbered chamber of the dungeon map (p. 33). */
 export const CHAMBER_OBJECTIVES = new Set(["manufatura", "entrega", "ritual", "recuperacao", "resgate", "pesquisa"]);
 
-/**
- * The 20 dungeons (Desafio N is for characters of level N). For each one:
- * page, numbered areas (the last one is the Guardian), the Agrado aos Deuses in short,
- * and the random encounter table used by Caça ("role a tabela de encontros da próxima masmorra").
- *
- * Hunt entries: `t` = target (one creature, with article), `h` = the same without the god's name
- * (used while the god is hidden from players), `r` = sheet reference, `x` = not a creature (re-roll).
- */
 export const DUNGEONS = [
   null,
   {
@@ -312,7 +309,6 @@ export const DUNGEONS = [
     note: "Em Nimb o encontro usa 1d20 para escolher a tabela de qualquer masmorra (p. 158). O módulo rola de novo quando cai numa masmorra sem tabela (Tanna-Toh ou Khalmyr).",
     areas: ["câmaras da loucura", "jogo perigoso", "a guardiã"],
     areaPages: [159, 162, 162],
-    /* The table of Nimb itself ("1d5" with 8 rows, p. 159); used when the 1d20 lands on 18. */
     hunt: [
       { roll: [1], t: "um hynne dormindo", r: "Libertação de Valkaria, p. 159" },
       { roll: [2], t: "o Goblin do Cantinho", r: "Guia de NPCs, p. 65" },
@@ -365,5 +361,3 @@ export const DUNGEONS = [
 
 export const DUNGEON_COUNT = 20;
 
-/** Ofício types that exist in Tormenta20 (used by Manufatura). */
-export const OFICIOS = ["alquimista", "armeiro", "artesão", "carpinteiro", "cozinheiro", "engenhoqueiro", "escriba", "joalheiro"];

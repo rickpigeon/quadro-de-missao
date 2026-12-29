@@ -1,17 +1,3 @@
-/**
- * Quadro de Missão: the text pools the generator mixes into a poster.
- * Everything here is new flavor text written for the module (the book only gives the rules);
- * the places and residents follow the descriptions of Candeh'ssa (pp. 28-45).
- *
- * Placeholders, filled by generator.mjs:
- *   {npc} requester · {estab} place name · {a_estab} {de_estab} {na_estab} the place with article
- *   {a_masmorra} {na_masmorra} {da_masmorra} the target dungeon ("a próxima masmorra"...)
- *   {a_camara} {na_camara} {da_camara} the numbered chamber · {item} {oficio} {criatura}
- *   {motivo} {razao} {pessoa} {ritual} {fenomeno} {pericia} {cd} {espacos}
- * A placeholder written with a capital letter ({A_masmorra}, {Pessoa}) is capitalized.
- * Texts avoid gendered words about the residents, whose pronouns the book does not always give.
- */
-
 export const TITLES = {
   manufatura: ["Encomenda especial", "Procura-se artesão aventureiro", "Mãos habilidosas, paga justa", "Um trabalho que só se faz lá dentro"],
   escolta: ["Procura-se escolta", "Companhia para uma jornada perigosa", "Guarda-costas para a masmorra", "Ninguém deve ir sozinho"],
@@ -23,7 +9,6 @@ export const TITLES = {
   pesquisa: ["Procura-se observador", "Estudo de campo", "Registro de fenômeno", "Pesquisa nas profundezas"]
 };
 
-/** The core paragraph of each objective. */
 export const CORE = {
   manufatura: [
     "{Npc} precisa de {item}, e isso só pode ser feito {na_camara} {da_masmorra}. Os materiais já estão separados; falta quem tenha mãos firmes e coragem para trabalhar lá dentro.",
@@ -67,7 +52,6 @@ export const CORE = {
   ]
 };
 
-/** The closing line of each reward (in the voice of the poster). */
 export const REWARD_FLAVOR = {
   informacao: [
     "Em troca, {npc} compartilha uma informação valiosa com quem cumprir.",
@@ -99,7 +83,6 @@ export const REWARD_FLAVOR = {
   ]
 };
 
-/** The rules text of each reward (p. 34), shown on the poster under "Recompensa". */
 export const REWARD_RULES = {
   informacao: "Informação: uma dica para se aproximar de um morador, o Agrado dos Deuses de uma das próximas masmorras ou um aviso sobre perigos futuros. Quem cumprir escolhe; o mestre aprova.",
   favor: "Favor de um morador {de_estab}: um uso adicional da honraria, a ajuda dele como parceiro na próxima masmorra ou outro favor aprovado pelo mestre.",
@@ -110,7 +93,6 @@ export const REWARD_RULES = {
   poder: "Poder: um benefício de treinamento, definido aleatoriamente, até o fim da próxima masmorra."
 };
 
-/** Generic pools, mixed with the place's own pools. */
 export const GENERIC = {
   entrega: ["um pacote embrulhado em lona e barbante", "uma caixa lacrada com cera púrpura", "uma carta selada para alguém que vive lá dentro"],
   recuperacao: ["um medalhão de família", "uma caixinha de lembranças", "um objeto que alguém jura ter deixado lá"],
@@ -129,10 +111,6 @@ export const GENERIC = {
   sign: ["Detalhes no balcão da Guilda.", "Aceitar, entregar ou desistir: só no balcão da Guilda."]
 };
 
-/**
- * The pools of each place. `escolta` and `caca` are clauses about the requester:
- * escolta = what {npc} wants to do there (starts with a verb); caca = why the place wants the prey.
- */
 export const PLACES = {
   taverna: {
     greet: ["Aos frequentadores da Taverna!", "Do balcão da Taverna, com um pedido sério (desta vez)."],

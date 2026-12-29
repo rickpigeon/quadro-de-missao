@@ -1,7 +1,3 @@
-/**
- * The mission generator (GM): the three tables of p. 34, each rolled or chosen by hand,
- * the details of the objective (chamber, spaces, prey) and a live preview of the poster.
- */
 import { MODULE_ID, MODULE_TITLE, PINS, TEMPLATES, random } from "./constants.mjs";
 import { CHAMBER_OBJECTIVES, DUNGEONS, ESTABLISHMENTS, OBJECTIVES, REWARDS } from "./data.mjs";
 import {
@@ -11,14 +7,14 @@ import {
 import { campaignContext, normalizePoster } from "./store.mjs";
 import { renderPoster } from "./poster-view.mjs";
 import { guardActions } from "./errors.mjs";
+import { whenReleased } from "./dom.mjs";
 import { savePosterAndFocus, BoardApp } from "./board-app.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const APP_ID = `${MODULE_ID}-generator`;
 
-const rangeLabel = rolls => (rolls.length > 1 ? `${rolls[0]}–${rolls[rolls.length - 1]}` : String(rolls[0]));
+const rangeLabel = rolls => (rolls.length > 1 ? `${rolls[0]}-${rolls[rolls.length - 1]}` : String(rolls[0]));
 
-/** Turn a generator draft into a poster (not saved). */
 export function posterFromDraft(draft, ctx, extra = {}) {
   const composed = composePoster(draft, ctx);
   const pins = Object.keys(PINS);
@@ -54,7 +50,7 @@ export class GeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: APP_ID,
     classes: ["quadro-de-missao", "qdm-generator-app"],
-    window: { title: "Gerar missão (Aventuras sem fim!, p. 33-34)", icon: "fa-solid fa-dice", resizable: true },
+    window: { title: "Gerar missão (Aventuras sem fim!, p. 33-34)", icon: "qdm-ic qdm-ic-dice", resizable: true },
     position: { width: 1000, height: 760 },
     actions: guardActions({
       rollAll: GeneratorApp.#onRollAll,
@@ -123,7 +119,7 @@ export class GeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       spacesDice: d.spacesDice?.length ? `${spacesFormula}: ${d.spacesDice.join(" + ")}` : "",
       isHunt: d.objective === "caca",
       prey: d.hunt && !d.hunt.none ? d.hunt.t : "",
-      preyLog: d.hunt?.log?.join(" → ") ?? "",
+      preyLog: d.hunt?.log?.join(", ") ?? "",
       preyRef: d.hunt?.r ?? "",
       noTable: dg.hunt.length === 0,
       preview: renderPoster(posterFromDraft(d, ctx), { mode: "full", gm: true, ctx, openNotes: true })
@@ -177,7 +173,7 @@ export class GeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       default: return;
     }
-    this.render();
+    whenReleased(() => this.render());
   }
 
   static async #onRollAll() {
@@ -235,7 +231,6 @@ export class GeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  /** Every table rolled again, keeping the target dungeon the GM picked. */
   #freshDraft(dungeonN) {
     const draft = rollEverything(campaignContext(), random);
     draft.dungeon = dungeon(dungeonN).n;
@@ -247,7 +242,6 @@ export class GeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const saved = await savePosterAndFocus(poster);
     ui.notifications.info(`${MODULE_TITLE}: "${saved.title}" ${visible ? "afixado no quadro" : "guardado como rascunho (só você vê)"}.`);
     BoardApp.open({ focus: saved.id });
-    /* A fresh mission for the next click. */
     const pins = Object.keys(PINS);
     this.draft = { ...this.#freshDraft(this.draft.dungeon), tilt: Math.round(((random() * 5) - 2.5) * 10) / 10, pin: pins[Math.floor(random() * pins.length)] };
     this.render();
